@@ -3,11 +3,12 @@
 #include "inc/log.h"
 #include "inc/enc_base.h"
 #include "inc/enc_jpg.h"
-#include"inc/tiny_jpeg.h"
+#include "inc/tiny_jpeg.h"
+#include "inc/udisp_config.h"
 #include <linux/slab.h>
 
 
-#define JPEG_MAX_SIZE 256*1024
+#define JPEG_MAX_SIZE UDISP_JPEG_MAX_SIZE
 
 #define PIXEL_32BIT 1
 int rgb888a_to_rgb888(uint8_t * pix_msg ,uint32_t * framebuffer ,int x, int y, int right, int bottom, int line_width)

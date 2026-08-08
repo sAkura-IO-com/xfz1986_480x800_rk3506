@@ -37,6 +37,8 @@ NTSTATUS get_usb_dev_string_info(_In_ WDFDEVICE Device, TCHAR * stringBuf );
 // Default modes reported for edid-less monitors. The first mode is set as preferred
 static const struct IndirectSampleMonitor::SampleMonitorMode s_SampleDefaultModes[] = 
 {
+    // RK3506 480x800 portrait panel (preferred when product string has no RWxH).
+    { 480, 800, 60 },
     { 240, 240, 60 },
     { 280, 240, 60 },
     { 320, 240, 60 },
@@ -51,7 +53,8 @@ static const struct IndirectSampleMonitor::SampleMonitorMode s_SampleDefaultMode
     { 1024 ,768, 60 },
     { 1280 ,600, 60 },
     { 1280 ,720, 60 },
-    { 1280 ,800, 60 },   
+    { 1280 ,800, 60 },
+    { 1280 ,452, 60 },
     { 1600 ,1200, 60 }, 
 	{ 1920 ,1080, 60 },
 

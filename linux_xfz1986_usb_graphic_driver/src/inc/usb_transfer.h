@@ -23,14 +23,15 @@ extern "C"
 {
 #endif
 
-#define DISP_MAX_WIDTH  1080
-#define DISP_MAX_HEIGHT 720
+/* Must cover RK3506 portrait 480x800 (and leave headroom for similar panels). */
+#define DISP_MAX_WIDTH  800
+#define DISP_MAX_HEIGHT 800
 
-#define DISP_MAX_TRANSFER_SIZE (DISP_MAX_HEIGHT*DISP_MAX_WIDTH*4)
+#define DISP_MAX_TRANSFER_SIZE (DISP_MAX_HEIGHT * DISP_MAX_WIDTH * 4)
 typedef struct {
     struct list_head node;
     int id;
-    uint8_t		urb_msg[DISP_MAX_TRANSFER_SIZE];
+    /* Payload lives in urb->transfer_buffer (usb_alloc_coherent), not here. */
     struct urb                      *  urb;
 	struct xfz1986_drm_device       *  dev;
 } urb_itm_t, *purb_itm_t;
@@ -53,7 +54,7 @@ typedef struct {
 
 
 /*
- * Main device structure ¡ª embeds drm_device for modern DRM/KMS.
+ * Main device structure  embeds drm_device for modern DRM/KMS.
  * Pattern derived from drivers/gpu/drm/tiny/gm12u320.c
  */
 struct xfz1986_drm_device {

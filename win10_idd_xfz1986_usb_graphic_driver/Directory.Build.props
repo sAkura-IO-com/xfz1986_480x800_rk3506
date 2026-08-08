@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prefer Program Files (x86) WDK content when KitsRoot10 points at a
+     Program Files\Windows Kits\10 tree that lacks Include/build. -->
+<Project>
+  <PropertyGroup>
+    <_XfzWdkCandidate>$(MSBuildProgramFiles32)\Windows Kits\10\</_XfzWdkCandidate>
+    <WDKContentRoot Condition="'$(WDKContentRoot)' == '' and Exists('$(_XfzWdkCandidate)Include\wdf')">$(_XfzWdkCandidate)</WDKContentRoot>
+  </PropertyGroup>
+</Project>

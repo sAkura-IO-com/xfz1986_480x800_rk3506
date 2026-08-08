@@ -17,23 +17,27 @@
 #include "inc/enc_jpg.h"
 
 #include <drm/drm_modeset_helper.h>
+#include <linux/string.h>
 
 #define DL_ALIGN_UP(x, a) ALIGN(x, a)
 #define DL_ALIGN_DOWN(x, a) ALIGN(x-(a-1), a)
 
 static const struct usb_device_id id_table[] = {
-    {
-        .idVendor    = UDISP_USB_VENDOR_ID,
-        //.idProduct   = UDISP_USB_PRODUCT_ID,
-        .idProduct   = 0x2986,
-        .match_flags = USB_DEVICE_ID_MATCH_VENDOR | USB_DEVICE_ID_MATCH_PRODUCT,
-    },
-        {
-        .idVendor    = UDISP_USB_VENDOR_ID,
-        .idProduct   = UDISP_USB_PRODUCT_ID,
-        .match_flags = USB_DEVICE_ID_MATCH_VENDOR | USB_DEVICE_ID_MATCH_PRODUCT,
-    },
-    { },
+	/* RK3506 / current Espressif-family gadget (preferred). */
+	{
+		.idVendor = UDISP_USB_VENDOR_ID,
+		.idProduct = UDISP_USB_PRODUCT_ID,
+		.match_flags = USB_DEVICE_ID_MATCH_VENDOR |
+			       USB_DEVICE_ID_MATCH_PRODUCT,
+	},
+	/* Legacy ESP demo PID still seen on older boards. */
+	{
+		.idVendor = UDISP_USB_VENDOR_ID,
+		.idProduct = 0x1986,
+		.match_flags = USB_DEVICE_ID_MATCH_VENDOR |
+			       USB_DEVICE_ID_MATCH_PRODUCT,
+	},
+	{ },
 };
 MODULE_DEVICE_TABLE(usb, id_table);
 
@@ -343,12 +347,12 @@ int enc_cfged=0;
 		LOGW("default udisp reg idx:%d\n",*reg);
 		
 	}
-	//set default
-	*w=0;
-	*h=0;
-	*fps=60;
-	*enc=UDISP_TYPE_JPG;
-	*quality=5;
+	/* Defaults match RK3506 capability string when tokens are missing. */
+	*w = 0;
+	*h = 0;
+	*fps = UDISP_DEFAULT_FPS;
+	*enc = UDISP_TYPE_JPG;
+	*quality = UDISP_DEFAULT_JPG_QUALITY;
 
 	for(i=1;i<cnt;i++){
 		char *s = cfg[i].str;
@@ -398,8 +402,8 @@ int enc_cfged=0;
 				}
 				break;
 			default:
-				*enc=UDISP_TYPE_JPG;
-				*quality=5;
+				*enc = UDISP_TYPE_JPG;
+				*quality = UDISP_DEFAULT_JPG_QUALITY;
 				LOGW("default enc:%d quality:%d\n",
 				     *enc, *quality);
 			}
@@ -461,12 +465,24 @@ static int xfz1986_udisp_probe(struct usb_interface *interface,
 	iface_desc = interface->cur_altsetting;
 	printk("%s ifstr:%s\n", __func__, iface_desc->string);
 
-	/* Note: udisp_dev_info may not be null-terminated in the descriptor.
-	 * Copy product string safely.
+	/*
+	 * Prefer USB product string (board advertises RWxH_EjpgN_FpsM there).
+	 * Fall back to interface iInterface when product is empty (some gadgets).
 	 */
-	//strncpy(xdev->udisp_dev_info, xdev->udev->product,
-	strncpy(xdev->udisp_dev_info, iface_desc->string,
-		sizeof(xdev->udisp_dev_info) - 1);
+	memset(xdev->udisp_dev_info, 0, sizeof(xdev->udisp_dev_info));
+	if (xdev->udev->product && xdev->udev->product[0]) {
+		strscpy(xdev->udisp_dev_info, xdev->udev->product,
+			sizeof(xdev->udisp_dev_info));
+	} else if (iface_desc->string && iface_desc->string[0]) {
+		strscpy(xdev->udisp_dev_info, iface_desc->string,
+			sizeof(xdev->udisp_dev_info));
+	} else {
+		strscpy(xdev->udisp_dev_info,
+			"rk3506udisp0_R480x800_Ejpg6_Fps60_Bl300",
+			sizeof(xdev->udisp_dev_info));
+		LOGW("%s: no USB string; using RK3506 defaults\n", __func__);
+	}
+	LOGI("%s cap:%s\n", __func__, xdev->udisp_dev_info);
 
 	for (i = 0; i < iface_desc->desc.bNumEndpoints; ++i) {
 		endpoint = &iface_desc->endpoint[i].desc;
@@ -509,6 +525,14 @@ static int xfz1986_udisp_probe(struct usb_interface *interface,
 		xdev->w = UDISP_DEFAULT_WIDTH;
 	if (xdev->h == 0)
 		xdev->h = UDISP_DEFAULT_HEIGHT;
+
+	if (xdev->w > DISP_MAX_WIDTH || xdev->h > DISP_MAX_HEIGHT) {
+		dev_err(&interface->dev,
+			"panel %dx%d exceeds driver max %dx%d\n",
+			xdev->w, xdev->h, DISP_MAX_WIDTH, DISP_MAX_HEIGHT);
+		retval = -EINVAL;
+		goto err_put_dev;
+	}
 
 	/* Select encoder based on device config */
 	decision_runtime_encoder(xdev);
