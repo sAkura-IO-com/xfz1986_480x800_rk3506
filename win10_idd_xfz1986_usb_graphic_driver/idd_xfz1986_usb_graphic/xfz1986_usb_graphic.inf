@@ -10,7 +10,7 @@ ClassGUID={4D36E968-E325-11CE-BFC1-08002BE10318}
 ClassVer=2.0
 Provider=%ManufacturerName%
 CatalogFile=xfz1986_usb_graphic.cat
-DriverVer = 01/01/2024,1.2.809.40329
+DriverVer = 01/01/2024,1.2.809.40330
 
 [Manufacturer]
 %ManufacturerName%=Standard,NTamd64.10.0
@@ -18,6 +18,8 @@ DriverVer = 01/01/2024,1.2.809.40329
 [Standard.NTamd64.10.0]
 %DeviceName%=MyDevice_Install,USB\VID_303A&PID_2986
 %DeviceName%=MyDevice_Install,USB\VID_303A&PID_2986&MI_00
+%DeviceName%=MyDevice_Install,USB\VID_303A&PID_2987
+%DeviceName%=MyDevice_Install,USB\VID_303A&PID_2987&MI_00
 
 [SourceDisksFiles]
 xfz1986_usb_graphic.dll=1

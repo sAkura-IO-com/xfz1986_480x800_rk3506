@@ -5,7 +5,10 @@
 # 驱动安装方法：
 
 
-Release里是测试签成品（`.inf` / `.cat` / `.dll` / `xfz1986-Test.cer`）。用**管理员 PowerShell**按下面做。
+仓库内 `xfz1986-Release/` 是测试签成品（`.inf` / `.cat` / `.dll` / `xfz1986-rk3506.cer`）。用**管理员 PowerShell**按下面做。
+
+> **支持的硬件 ID**：`USB\VID_303A&PID_2986`（RK3506 板）、`USB\VID_303A&PID_2987`（ESP32-S31 sakura-pod 副屏），均含 `&MI_00` 变体。
+> 分辨率不是写死的：驱动读取 USB Product 字符串里的 `R<宽>x<高>`，例如 `R480x480_Ejpg6_Fps60_Bl128`。
 
 ### 1. 先在UEFI中关闭安全启动、再开启测试签名（只需一次，需重启）
 
@@ -19,8 +22,15 @@ bcdedit /set testsigning on
 ```powershell
 cd xfz1986-Release
 
-certutil -addstore -f Root .\xfz1986-Test.cer
-certutil -addstore -f TrustedPublisher .\xfz1986-Test.cer
+certutil -addstore -f Root .\xfz1986-rk3506.cer
+certutil -addstore -f TrustedPublisher .\xfz1986-rk3506.cer
+```
+
+也可以直接用脚本一次做完「信任证书 + 清理旧驱动 + 安装」：
+
+```powershell
+# 在仓库根目录执行
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -PkgDir .\xfz1986-Release
 ```
 
 ### 3. 安装驱动

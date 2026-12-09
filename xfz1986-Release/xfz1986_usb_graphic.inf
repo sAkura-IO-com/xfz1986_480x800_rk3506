@@ -1,0 +1,71 @@
+;
+; idd xfz1986 usb graphic inf (patched for RK3506)
+;
+
+[Version]
+PnpLockdown=1
+Signature="$Windows NT$"
+Class=Display
+ClassGUID={4D36E968-E325-11CE-BFC1-08002BE10318}
+ClassVer=2.0
+Provider=%ManufacturerName%
+CatalogFile=xfz1986_usb_graphic.cat
+DriverVer = 01/01/2024,1.2.809.40330
+
+[Manufacturer]
+%ManufacturerName%=Standard,NTamd64.10.0
+
+[Standard.NTamd64.10.0]
+%DeviceName%=MyDevice_Install,USB\VID_303A&PID_2986
+%DeviceName%=MyDevice_Install,USB\VID_303A&PID_2986&MI_00
+%DeviceName%=MyDevice_Install,USB\VID_303A&PID_2987
+%DeviceName%=MyDevice_Install,USB\VID_303A&PID_2987&MI_00
+
+[SourceDisksFiles]
+xfz1986_usb_graphic.dll=1
+
+[SourceDisksNames]
+1=%DiskName%
+
+[MyDevice_Install.NT]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT
+CopyFiles=UMDriverCopy
+
+[MyDevice_Install.NT.HW]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT.HW
+AddReg=MyDevice_HardwareDeviceSettings
+
+[MyDevice_HardwareDeviceSettings]
+HKR,,"UpperFilters",%REG_MULTI_SZ%,"IndirectKmd"
+HKR,"WUDF","DeviceGroupId",%REG_SZ%,"IddEsp32xDriverGroup"
+
+[MyDevice_Install.NT.Services]
+Include=WUDFRD.inf
+Needs=WUDFRD.NT.Services
+
+[MyDevice_Install.NT.Wdf]
+UmdfDispatcher=NativeUSB
+UmdfService=xfz1986_usb_graphic,xfz1986_usb_graphic_Install
+UmdfServiceOrder=xfz1986_usb_graphic
+UmdfKernelModeClientPolicy=AllowKernelModeClients
+UmdfHostProcessSharing=ProcessSharingDisabled
+
+[xfz1986_usb_graphic_Install]
+UmdfLibraryVersion=2.25.0
+ServiceBinary=%12%\UMDF\xfz1986_usb_graphic.dll
+UmdfExtensions=IddCx0102
+
+[DestinationDirs]
+UMDriverCopy=12,UMDF
+
+[UMDriverCopy]
+xfz1986_usb_graphic.dll
+
+[Strings]
+ManufacturerName="xfz1986 / RK3506 USB Display"
+DiskName="xfz1986 USB graphic Installation Disk"
+DeviceName="xfz1986 USB Graphic Display"
+REG_MULTI_SZ=0x00010000
+REG_SZ=0x00000000
